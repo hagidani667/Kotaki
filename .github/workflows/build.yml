@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q kotak-visuals.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.0"
+      - run: python3 kotak-visuals/set_versions.py
+      - run: cd kotak-visuals && gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotak-visuals
+          path: kotak-visuals/build/libs/*.jar
